@@ -21,7 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true   # Oboe
           fetch-depth: 0     # version name comes from git tags
 
       - uses: actions/setup-java@v6
@@ -29,7 +28,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Validates this project's Gradle wrapper. Oboe is fetched afterwards: its sample apps carry
+      # wrapper jars the validator doesn't know, and the build doesn't use them.
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Fetch Oboe submodule
+        run: git submodule update --init --depth 1 oboe
 
       # Reference Sendspin player used by the interop test.
       - uses: actions/setup-python@v7
