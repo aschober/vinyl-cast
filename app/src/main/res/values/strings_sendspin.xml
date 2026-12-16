@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_sendspin">Sendspin speakers</string>
+    <string name="sendspin_title">Sendspin speakers</string>
+    <string name="sendspin_intro">Tick the Sendspin speakers to stream to. Ticked speakers connect when you start casting and play in sync. If a speaker says it needs pairing, tap Pair and paste its pairing token.</string>
+    <string name="sendspin_searching">Searching for Sendspin speakers on your network…</string>
+    <string name="sendspin_disabled">Sendspin is turned off in Settings.</string>
+    <string name="sendspin_pair">Pair</string>
+    <string name="sendspin_drop">Drop</string>
+    <string name="sendspin_mute">Mute</string>
+    <string name="sendspin_paired">Paired</string>
+    <string name="sendspin_pair_title">Pair with a speaker</string>
+    <string name="sendspin_pair_message">Paste the speaker\'s pairing token. It starts with SP:0 and is shown on the speaker\'s setup page, display or log.</string>
+    <string name="sendspin_pair_hint">SP:0…</string>
+    <string name="sendspin_pair_done">Pairing token saved. Vinyl Cast pairs with the speaker on its next connection.</string>
+    <string name="sendspin_status_streaming">Sendspin: streaming to %1$d of %2$d speakers</string>
+
+    <string name="prefs_key_category_sendspin" translatable="false">category_sendspin</string>
+    <string name="prefs_title_category_sendspin">Sendspin</string>
+    <string name="prefs_key_sendspin_enabled" translatable="false">sendspin_enabled</string>
+    <string name="prefs_title_sendspin_enabled">Stream to Sendspin speakers</string>
+    <string name="prefs_summary_sendspin_enabled">Also send audio to the Sendspin speakers you pick, in sync</string>
+    <string name="prefs_default_sendspin_enabled" translatable="false">true</string>
+    <string name="prefs_key_sendspin_speakers" translatable="false">sendspin_speakers</string>
+    <string name="prefs_title_sendspin_speakers">Speakers</string>
+    <string name="prefs_summary_sendspin_speakers">Pick, pair and adjust Sendspin speakers</string>
+    <string name="prefs_key_sendspin_latency" translatable="false">sendspin_latency</string>
+    <string name="prefs_title_sendspin_latency">Latency</string>
+    <string name="prefs_default_sendspin_latency" translatable="false">300</string>
+    <string name="prefs_key_sendspin_codec" translatable="false">sendspin_codec</string>
+    <string name="prefs_title_sendspin_codec">Audio format</string>
+    <string name="prefs_default_sendspin_codec" translatable="false">follow</string>
+    <string name="prefs_key_sendspin_inbound" translatable="false">sendspin_inbound</string>
+    <string name="prefs_title_sendspin_inbound">Let speakers connect to this device</string>
+    <string name="prefs_summary_sendspin_inbound">Advertise Vinyl Cast as a Sendspin server so speakers can find it</string>
+    <string name="prefs_default_sendspin_inbound" translatable="false">true</string>
+    <string name="prefs_key_sendspin_now_playing" translatable="false">sendspin_now_playing</string>
+    <string name="prefs_title_sendspin_now_playing">Now playing text</string>
+    <string name="prefs_default_sendspin_now_playing" translatable="false">Vinyl</string>
+
+    <string-array name="sendspin_latency_entries">
+        <item>100 ms (wired network)</item>
+        <item>200 ms</item>
+        <item>300 ms (default)</item>
+        <item>500 ms</item>
+        <item>1 second</item>
+        <item>2 seconds (busy Wi-Fi)</item>
+    </string-array>
+    <string-array name="sendspin_latency_values" translatable="false">
+        <item>100</item>
+        <item>200</item>
+        <item>300</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+    </string-array>
+    <string-array name="sendspin_codec_entries">
+        <item>Speaker\'s choice</item>
+        <item>Prefer FLAC (lossless, less data)</item>
+        <item>Prefer PCM (lossless, least CPU)</item>
+    </string-array>
+    <string-array name="sendspin_codec_values" translatable="false">
+        <item>follow</item>
+        <item>flac</item>
+        <item>pcm</item>
+    </string-array>
+</resources>

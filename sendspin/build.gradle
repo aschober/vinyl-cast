@@ -1,0 +1,44 @@
+plugins {
+    id('com.android.library')
+    id('org.jetbrains.kotlin.android')
+}
+
+android {
+    namespace 'tech.schober.vinylcast.sendspin'
+    compileSdk 34
+
+    defaultConfig {
+        minSdkVersion 23
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+            all {
+                // Opt-in interop test against the reference Python player (see interop/README):
+                //   ./gradlew :sendspin:testDebugUnitTest -PinteropPython=/path/to/venv/bin/python
+                systemProperty 'interop.python', project.findProperty('interopPython') ?: ''
+                systemProperty 'interop.script', rootProject.file('interop/interop_player.py').absolutePath
+                maxHeapSize = '1g'
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.java-websocket:Java-WebSocket:1.5.7'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'org.slf4j:slf4j-nop:2.0.16'
+
+    testImplementation 'junit:junit:4.13.2'
+}

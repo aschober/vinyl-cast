@@ -1,6 +1,7 @@
 package tech.schober.vinylcast.ui.settings;
 
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.ServiceConnection;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
@@ -34,6 +35,7 @@ import tech.schober.vinylcast.audio.AudioStreamProvider;
 import tech.schober.vinylcast.audio.ConvertAudioStreamProvider;
 import tech.schober.vinylcast.audio.NativeAudioEngine;
 import tech.schober.vinylcast.server.HttpClient;
+import tech.schober.vinylcast.ui.sendspin.SendspinActivity;
 import tech.schober.vinylcast.server.HttpStreamServer;
 import tech.schober.vinylcast.server.HttpStreamServerListener;
 import tech.schober.vinylcast.utils.VinylCastHelpers;
@@ -145,6 +147,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Servic
         Timber.d("onCreatePreferences");
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
+
+        Preference sendspinSpeakersPref = findPreference(R.string.prefs_key_sendspin_speakers);
+        if (sendspinSpeakersPref != null) {
+            sendspinSpeakersPref.setIntent(new Intent(getContext(), SendspinActivity.class));
+        }
 
         AudioDevicePreference recordingDevicePref = findPreference(R.string.prefs_key_recording_device_id);
         AudioDevicePreference playbackDevicePref = findPreference(R.string.prefs_key_local_playback_device_id);

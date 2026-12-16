@@ -16,6 +16,8 @@ import android.view.animation.LinearInterpolator;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import java.util.List;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -29,7 +31,10 @@ import com.google.android.gms.cast.framework.CastContext;
 import tech.schober.vinylcast.R;
 import tech.schober.vinylcast.VinylCastService;
 import tech.schober.vinylcast.audio.AudioVisualizer;
+import tech.schober.vinylcast.sendspin.SendspinManager;
+import tech.schober.vinylcast.sendspin.SendspinPlayer;
 import tech.schober.vinylcast.ui.VinylCastActivity;
+import tech.schober.vinylcast.ui.sendspin.SendspinActivity;
 import tech.schober.vinylcast.ui.settings.SettingsActivity;
 import timber.log.Timber;
 
@@ -44,7 +49,7 @@ import static tech.schober.vinylcast.VinylCastService.STATUS_READY;
 import static tech.schober.vinylcast.VinylCastService.STATUS_RECORDING;
 import static tech.schober.vinylcast.VinylCastService.STATUS_STOPPED;
 
-public class MainActivity extends VinylCastActivity implements VinylCastService.VinylCastServiceListener, AudioVisualizer.AudioVisualizerListener {
+public class MainActivity extends VinylCastActivity implements VinylCastService.VinylCastServiceListener, AudioVisualizer.AudioVisualizerListener, SendspinManager.Listener {
     private static final String TAG = "MainActivity";
 
     private static final int RECORD_REQUEST_CODE = 1;
@@ -58,6 +63,7 @@ public class MainActivity extends VinylCastActivity implements VinylCastService.
     private BarGraphView barGraphView;
 
     private boolean isServiceRecording = false;
+    private String lastStatusMessage = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +100,9 @@ public class MainActivity extends VinylCastActivity implements VinylCastService.
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle item selection
         switch (item.getItemId()) {
+            case R.id.menu_sendspin:
+                startActivity(new Intent(this, SendspinActivity.class));
+                return true;
             case R.id.menu_settings:
                 startActivity(new Intent(this, SettingsActivity.class));
                 return true;
@@ -106,6 +115,7 @@ public class MainActivity extends VinylCastActivity implements VinylCastService.
     protected void onStart() {
         Timber.d("onStart");
         super.onStart();
+        SendspinManager.get(this).addListener(this);
     }
 
     @Override
@@ -123,7 +133,24 @@ public class MainActivity extends VinylCastActivity implements VinylCastService.
     @Override
     protected void onStop() {
         Timber.d("onStop");
+        SendspinManager.get(this).removeListener(this);
         super.onStop();
+    }
+
+    @Override
+    public void onPlayersChanged(List<SendspinPlayer> players) {
+        // refresh the Sendspin line of the status text
+        runOnUiThread(new UpdateStatusRunnable(lastStatusMessage));
+    }
+
+    private String sendspinStatusLine() {
+        SendspinManager sendspin = SendspinManager.get(this);
+        if (!isServiceRecording || !sendspin.isStreaming()) {
+            return null;
+        }
+        int streaming = sendspin.streamingPlayerCount();
+        int total = Math.max(streaming, sendspin.selectedPlayerCount());
+        return getString(R.string.sendspin_status_streaming, streaming, total);
     }
 
     protected void bindVinylCastService() {
@@ -338,8 +365,10 @@ public class MainActivity extends VinylCastActivity implements VinylCastService.
 
         @Override
         public void run() {
+            lastStatusMessage = status;
+            String sendspinLine = sendspinStatusLine();
             statusText.setVisibility(View.VISIBLE);
-            statusText.setText(status);
+            statusText.setText(sendspinLine == null ? status : status + "\n" + sendspinLine);
         }
     }
 }

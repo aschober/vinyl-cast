@@ -7,6 +7,11 @@
         app:actionProviderClass="androidx.mediarouter.app.MediaRouteActionProvider"
         app:showAsAction="always" />
     <item
+        android:id="@+id/menu_sendspin"
+        android:icon="@drawable/ic_speaker_white_24dp"
+        android:title="@string/menu_sendspin"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/menu_settings"
         android:icon="@drawable/ic_settings_white_24dp"
         android:title="@string/menu_settings"

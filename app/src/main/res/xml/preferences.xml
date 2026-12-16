@@ -70,6 +70,63 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:key="@string/prefs_key_category_sendspin"
+        app:title="@string/prefs_title_category_sendspin"
+        app:iconSpaceReserved="false" >
+
+        <SwitchPreferenceCompat
+            app:key="@string/prefs_key_sendspin_enabled"
+            app:title="@string/prefs_title_sendspin_enabled"
+            app:summary="@string/prefs_summary_sendspin_enabled"
+            app:defaultValue="@string/prefs_default_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            app:key="@string/prefs_key_sendspin_speakers"
+            app:title="@string/prefs_title_sendspin_speakers"
+            app:summary="@string/prefs_summary_sendspin_speakers"
+            app:dependency="@string/prefs_key_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            app:key="@string/prefs_key_sendspin_latency"
+            app:title="@string/prefs_title_sendspin_latency"
+            app:entries="@array/sendspin_latency_entries"
+            app:entryValues="@array/sendspin_latency_values"
+            app:defaultValue="@string/prefs_default_sendspin_latency"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="@string/prefs_key_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            app:key="@string/prefs_key_sendspin_codec"
+            app:title="@string/prefs_title_sendspin_codec"
+            app:entries="@array/sendspin_codec_entries"
+            app:entryValues="@array/sendspin_codec_values"
+            app:defaultValue="@string/prefs_default_sendspin_codec"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="@string/prefs_key_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="@string/prefs_key_sendspin_inbound"
+            app:title="@string/prefs_title_sendspin_inbound"
+            app:summary="@string/prefs_summary_sendspin_inbound"
+            app:defaultValue="@string/prefs_default_sendspin_inbound"
+            app:dependency="@string/prefs_key_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            app:key="@string/prefs_key_sendspin_now_playing"
+            app:title="@string/prefs_title_sendspin_now_playing"
+            app:defaultValue="@string/prefs_default_sendspin_now_playing"
+            app:useSimpleSummaryProvider="true"
+            app:dependency="@string/prefs_key_sendspin_enabled"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:key="@string/prefs_key_category_about"
         app:title="@string/prefs_title_category_about"
         app:iconSpaceReserved="false" >

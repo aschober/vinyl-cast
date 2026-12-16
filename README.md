@@ -8,6 +8,8 @@
 
 Vinyl Cast is an Android app used to wirelessly stream the audio of a vinyl record player (or any audio source for that matter) to Google Cast-enabled (Chromecast built-in) devices or groups.
 
+This fork also streams to **[Sendspin](https://www.sendspin-audio.com)** speakers, in sync and lossless, alongside Google Cast. See [Sendspin speakers](#sendspin-speakers).
+
 The Vinyl Cast App makes use of Android's USB audio peripheral support, audio recorder, media codecs, Google Oboe libary, media APIs, and Cast API to stream the audio from a connected audio source to Cast-enabled devices.
 
 #### Download: [Latest GitHub Release](https://github.com/aschober/vinyl-cast/releases/latest) or [Google Play Store](https://play.google.com/store/apps/details?id=tech.schober.vinylcast.playstore)
@@ -91,7 +93,78 @@ Tap the record again to stop the stream or access controls via the Android playb
 
 Note there is about a ~10-20 sec audio delay in the playback on any Cast-enabled devices due to buffering of the media player of the Cast-enabled device.
 
+# Sendspin Speakers
+
+Besides Google Cast, Vinyl Cast can stream to speakers that speak the open
+[Sendspin](https://www.sendspin-audio.com) protocol (for example Music Assistant players
+or the `sendspin` command-line player). Sendspin speakers play in sync with each other and get
+the audio lossless (FLAC or PCM), with a delay of about 0.3 seconds instead of Cast's 10–20 seconds.
+
+#### Set up
+
+1. Put the phone and the speakers on the same network.
+2. Tap the speaker icon in the top bar (or **Settings → Sendspin → Speakers**). Vinyl Cast lists the
+   Sendspin speakers it finds on the network.
+3. Tick the speakers you want to stream to. The choice is remembered.
+4. **Pairing.** Current Sendspin speakers only accept servers they are paired with. If a speaker shows
+   *Pairing required*, tap **Pair** and paste its pairing token: a code starting with `SP:0`, shown on the
+   speaker's setup page, display or log. Vinyl Cast pairs on its next connection and stores a key, so
+   this is needed once per speaker. Speakers with *unpaired access* turned on work without pairing.
+5. Tap the record to start. Ticked speakers connect and play; the status line under the record shows how
+   many are playing. Each speaker's volume and mute can be set on the speakers screen.
+
+Speakers can also connect to Vinyl Cast by themselves: it advertises itself as a Sendspin server while
+casting (turn this off with **Let speakers connect to this device**).
+
+#### Settings (Settings → Sendspin)
+
+| Setting | What it does | Default |
+|---|---|---|
+| Stream to Sendspin speakers | Turns the Sendspin output on or off | On |
+| Latency | How far ahead audio is sent. Raise it if playback stutters on busy Wi-Fi | 300 ms |
+| Audio format | Use the speaker's preferred format, or prefer FLAC (less data) or PCM (least CPU) | Speaker's choice |
+| Let speakers connect to this device | Advertise Vinyl Cast so speakers can connect to it | On |
+| Now playing text | Title shown on speakers with a display | Vinyl |
+
+Gain and the recording device in **Audio Devices** apply to Sendspin too. Cast and Sendspin can run at the
+same time.
+
+#### How it works
+
+The Sendspin code lives in the `sendspin` module. It implements the current Sendspin protocol: the
+encrypted connection (Noise `KKpsk2` with X25519), pairing with tokens, mDNS discovery
+(`_sendspin._tcp`), clock sync, and timestamped audio chunks, with a built-in FLAC encoder. Players that
+still use the original unencrypted protocol are detected and supported too. The raw 16-bit PCM from the
+Oboe capture is cut into 20 ms chunks, each stamped with its capture time plus the latency, so every
+speaker plays it at the same moment.
+
+Not supported yet: pairing by typing a short code, Opus, and resampling (a speaker that supports
+neither 44.1 nor 48 kHz is shown as incompatible).
+
 # Dev Notes
+
+#### Building
+
+```sh
+git submodule update --init      # Oboe
+./gradlew :app:assembleGithubDebug
+```
+
+The `playstore` flavor needs a `google-services.json` that is not in the repository; use the `github`
+flavor. The GitHub Actions workflow in `.github/workflows/android.yml` builds both `github` APKs and runs
+the Sendspin tests on every push and pull request.
+
+#### Sendspin tests
+
+`./gradlew :sendspin:testDebugUnitTest` runs the unit tests: FLAC encoder (decoded back bit-exactly),
+encryption against RFC test vectors, the session state machine and the chunk timing. With a Python 3.12
+environment it also runs an end-to-end test against a player built on the reference
+[`aiosendspin`](https://pypi.org/project/aiosendspin/) library, covering streaming, pairing and refusal:
+
+```sh
+python3.12 -m venv .venv && .venv/bin/pip install -r interop/requirements.txt
+./gradlew :sendspin:testDebugUnitTest -PinteropPython=$PWD/.venv/bin/python
+```
 
 #### Google Oboe
 Vinly Cast uses the [Google Oboe](https://github.com/google/oboe) library to access low-latency audio APIs on Android devices.

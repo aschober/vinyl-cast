@@ -27,7 +27,13 @@ public class AudioRecordStreamProvider implements AudioStreamProvider {
     public static final int AUDIO_DEVICE_ID_NONE = -1;
     public static final int AUDIO_DEVICE_ID_AUTO_SELECT = 0;
 
+    /** Receives every captured buffer directly on the audio callback thread; must not block. */
+    public interface RawAudioTap {
+        void onRawAudio(byte[] audioData);
+    }
+
     protected int bufferSize;
+    private volatile RawAudioTap rawAudioTap;
     private CopyOnWriteArrayList<OutputStream> nativeAudioWriteStreams = new CopyOnWriteArrayList<>();
 
     public AudioRecordStreamProvider(int recordingDeviceId, int playbackDeviceId, boolean lowLatency, int bufferSize) {
@@ -52,6 +58,10 @@ public class AudioRecordStreamProvider implements AudioStreamProvider {
             @Override
             public void onAudioData(byte[] audioData) {
                 //Log.v(TAG, "audioData.length: " + audioData.length);
+                RawAudioTap tap = rawAudioTap;
+                if (tap != null) {
+                    tap.onRawAudio(audioData);
+                }
                 for (OutputStream writeStream : nativeAudioWriteStreams) {
                     try {
                         writeStream.write(audioData);
@@ -71,8 +81,13 @@ public class AudioRecordStreamProvider implements AudioStreamProvider {
         return NativeAudioEngine.startRecording();
     }
 
+    public void setRawAudioTap(RawAudioTap tap) {
+        rawAudioTap = tap;
+    }
+
     public boolean stop() {
         Log.d(TAG, "stop");
+        rawAudioTap = null;
 
         try {
             for (OutputStream writeStream : nativeAudioWriteStreams) {

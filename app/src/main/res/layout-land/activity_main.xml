@@ -93,7 +93,7 @@
                 android:layout_height="match_parent"
                 android:gravity="top|center"
                 android:layout_gravity="center"
-                android:lines="2"
+                android:lines="3"
                 android:textSize="15sp" />
         </LinearLayout>
 

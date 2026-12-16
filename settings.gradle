@@ -1,2 +1,3 @@
 include ':app'
+include ':sendspin'
 //include ':audio_acr'

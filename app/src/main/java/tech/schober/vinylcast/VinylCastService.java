@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -43,6 +44,7 @@ import tech.schober.vinylcast.audio.AudioStreamProvider;
 import tech.schober.vinylcast.audio.AudioVisualizer;
 import tech.schober.vinylcast.audio.ConvertAudioStreamProvider;
 import tech.schober.vinylcast.audio.NativeAudioEngine;
+import tech.schober.vinylcast.sendspin.SendspinManager;
 import tech.schober.vinylcast.server.HttpStreamServer;
 import tech.schober.vinylcast.server.HttpStreamServerImpl;
 import tech.schober.vinylcast.utils.VinylCastHelpers;
@@ -301,6 +303,8 @@ public class VinylCastService extends MediaBrowserServiceCompat {
             return;
         }
 
+        startSendspin();
+
         //startAudioRecognition();
 
         startAudioVisualizer(
@@ -330,6 +334,7 @@ public class VinylCastService extends MediaBrowserServiceCompat {
         unregisterForBecomingNoisy();
         abandonAudioFocus();
         stopAudioRecognition();
+        stopSendspin();
         stopHttpServer();
         stopAudioVisualizer();
         stopAudioConverter();
@@ -455,6 +460,47 @@ public class VinylCastService extends MediaBrowserServiceCompat {
             httpStreamProvider = null;
         }
         return true;
+    }
+
+    private boolean isSendspinEnabled() {
+        return PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+                getString(R.string.prefs_key_sendspin_enabled),
+                Boolean.parseBoolean(getString(R.string.prefs_default_sendspin_enabled)));
+    }
+
+    /** Streams the raw capture to the selected Sendspin speakers alongside the Cast HTTP stream. */
+    private void startSendspin() {
+        if (!isSendspinEnabled() || audioRecordStreamProvider == null) {
+            return;
+        }
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        int latencyMs = VinylCastHelpers.getSharedPreferenceStringAsInteger(this, R.string.prefs_key_sendspin_latency, R.string.prefs_default_sendspin_latency);
+        String codec = prefs.getString(getString(R.string.prefs_key_sendspin_codec), getString(R.string.prefs_default_sendspin_codec));
+        boolean acceptInbound = prefs.getBoolean(getString(R.string.prefs_key_sendspin_inbound),
+                Boolean.parseBoolean(getString(R.string.prefs_default_sendspin_inbound)));
+        String nowPlaying = prefs.getString(getString(R.string.prefs_key_sendspin_now_playing), getString(R.string.prefs_default_sendspin_now_playing));
+
+        SendspinManager sendspin = SendspinManager.get(this);
+        try {
+            sendspin.setMetadata(nowPlaying, null, null);
+            sendspin.start(
+                    audioRecordStreamProvider.getSampleRate(),
+                    audioRecordStreamProvider.getChannelCount(),
+                    latencyMs,
+                    codec,
+                    acceptInbound);
+            audioRecordStreamProvider.setRawAudioTap(sendspin::writePcm16);
+        } catch (Exception e) {
+            Timber.e(e, "Failed to start Sendspin");
+            sendspin.stop();
+        }
+    }
+
+    private void stopSendspin() {
+        if (audioRecordStreamProvider != null) {
+            audioRecordStreamProvider.setRawAudioTap(null);
+        }
+        SendspinManager.get(this).stop();
     }
 
     private boolean startAudioVisualizer(
